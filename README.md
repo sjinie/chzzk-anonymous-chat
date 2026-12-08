@@ -1,6 +1,13 @@
-# 치지직 익명 채팅 뷰어 v1.2.0
+# 치지직 익명 채팅 뷰어 v1.2.1
 
 **메인 페이지의 로그인과 영상 재생은 그대로 두고, 치지직 기본 채팅창을 익명으로 표시합니다.**
+
+## 1.2.1 아이콘과 Chrome 확장 가이드라인 반영
+
+- 확장 아이콘(16·32·48·128px PNG)을 추가했습니다. 도구 모음, `chrome://extensions`, 설치 화면에 표시됩니다. 128px 아이콘은 Chrome Web Store 이미지 가이드에 따라 96×96 그림에 투명 여백 16px을 둡니다.
+- `web_accessible_resources`를 `viewer.html` 하나로 줄였습니다. `viewer.js`, `viewer.css`, `chat-client.mjs`는 viewer.html이 확장 자신의 출처에서 불러오므로 웹페이지에 공개할 필요가 없습니다. 웹페이지에서 접근 가능한 확장 리소스를 최소화하라는 보안 가이드를 따른 변경입니다.
+- 배포 ZIP에는 실행에 필요한 파일만 넣습니다(`tests`, README, 아이콘 원본 제외). `scripts/package.sh`로 만듭니다.
+- 기능과 권한은 1.2.0과 같습니다.
 
 ## 1.2.0 페이지 버튼 제거와 확장 팝업
 
@@ -38,7 +45,7 @@
 ### 기존 확장 유지
 
 1. 새 ZIP을 압축 해제합니다.
-2. 새 폴더 안의 파일과 `tests` 폴더를 **기존에 Chrome에 로드했던 폴더 안으로 덮어씁니다**. `manifest.json` 내용의 버전이 `1.2.0`인지 확인하세요.
+2. 새 폴더 안의 파일과 `icons` 폴더를 **기존에 Chrome에 로드했던 폴더 안으로 덮어씁니다**. `manifest.json` 내용의 버전이 `1.2.1`인지 확인하세요.
 3. `chrome://extensions`에서 기존 확장 카드의 **새로고침** 버튼을 누릅니다.
 4. 치지직 방송 탭도 새로고침합니다.
 
@@ -46,7 +53,7 @@
 
 1. `chrome://extensions`에서 **기존 버전 확장을 먼저 끕니다**. 두 버전을 동시에 켜지 마세요.
 2. 개발자 모드를 켜고 **압축해제된 확장 프로그램을 로드합니다**를 누릅니다.
-3. ZIP을 푼 `chzzk-anonymous-reader-v1.2.0` 폴더를 선택합니다. 이 폴더 안에 `manifest.json`이 있어야 합니다.
+3. ZIP을 푼 `chzzk-anonymous-reader-v1.2.1` 폴더를 선택합니다. 이 폴더 안에 `manifest.json`이 있어야 합니다.
 4. 방송 탭을 새로고침합니다. 새 버전이 정상 동작하면 기존 확장은 제거해도 됩니다.
 
 별도 서버, API 키, 로그인 쿠키 입력, npm 설치는 필요 없습니다. 로드한 폴더는 지우거나 옮기지 마세요. Chrome 데스크톱 120 이상을 대상으로 합니다.
@@ -119,6 +126,14 @@ Node.js 20 이상에서 테스트:
 ```sh
 node --test tests/*.mjs
 ```
+
+배포 ZIP 만들기(`zip` 명령 필요, 결과는 `dist/`):
+
+```sh
+scripts/package.sh
+```
+
+1.2.1에서는 패키징된 폴더를 Chromium에 압축해제된 확장으로 로드하고, 모의 치지직 페이지에서 간단 채팅 iframe이 `viewer.js`/`viewer.css`/`chat-client.mjs`를 정상 로드하는 것과, 공개 목록에 없는 확장 페이지는 웹페이지에서 iframe으로 열리지 않는 것을 확인했습니다. 실제 치지직 서버 연결은 이 테스트에 포함되지 않았습니다.
 
 참고 자료:
 - https://developer.chrome.com/blog/iframe-credentialless
