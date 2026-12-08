@@ -25,7 +25,11 @@ node -e '
 
 rm -rf "dist/${name}" "dist/${name}.zip"
 mkdir -p "dist/${name}"
-for f in "${files[@]}"; do install -D -m 644 "$f" "dist/${name}/$f"; done
+# Portable across GNU and BSD/macOS install: BSD `install -D` takes a destdir argument.
+for f in "${files[@]}"; do
+  mkdir -p "dist/${name}/$(dirname "$f")"
+  install -m 644 "$f" "dist/${name}/$f"
+done
 (cd dist && zip -qrX "${name}.zip" "${name}")
 echo "dist/${name}.zip"
-sha256sum "dist/${name}.zip"
+if command -v sha256sum >/dev/null; then sha256sum "dist/${name}.zip"; else shasum -a 256 "dist/${name}.zip"; fi
