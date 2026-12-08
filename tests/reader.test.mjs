@@ -52,8 +52,20 @@ test('Manifest: MV3, no cookies/tabs/history permissions, required files exist',
   assert.equal(m.manifest_version, 3);
   assert.deepEqual(m.permissions, ['declarativeNetRequestWithHostAccess']);
   assert(m.host_permissions.includes('wss://*.chat.naver.com/*'));
-  for (const file of [m.background.service_worker, ...m.content_scripts[0].js, ...m.web_accessible_resources[0].resources])
+  for (const file of [m.background.service_worker, ...m.content_scripts[0].js, ...m.web_accessible_resources[0].resources,
+    ...Object.values(m.icons), ...Object.values(m.action.default_icon)])
     await fs.access(new URL(file, base));
+});
+test('Manifest: only the iframe entry page is web accessible; PNG icons have declared sizes', async () => {
+  const m = JSON.parse(await fs.readFile(new URL('manifest.json', base), 'utf8'));
+  // viewer.js/css and chat-client.mjs are loaded from the extension origin by viewer.html itself.
+  assert.deepEqual(m.web_accessible_resources.flatMap(w => w.resources), ['viewer.html']);
+  assert.deepEqual(Object.keys(m.icons), ['16', '32', '48', '128']);
+  for (const [size, file] of Object.entries({...m.icons, ...m.action.default_icon})) {
+    const png = await fs.readFile(new URL(file, base));
+    assert.equal(png.toString('latin1', 1, 4), 'PNG');
+    assert.equal(png.readUInt32BE(16), Number(size)); assert.equal(png.readUInt32BE(20), Number(size));
+  }
 });
 test('Anonymous HTTP: fixed GET endpoints omit credentials and reject redirects', async () => {
   const calls = []; const b = broker(fakeFetch(calls));
